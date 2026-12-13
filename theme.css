@@ -646,7 +646,7 @@ body:not(.af-density-comfortable):not(.is-mobile) {
 body:not(.is-mobile) {
   /* Obsidian centres the window buttons on --header-height; card headers are
      shorter and sit inside the card so they share that centre line. */
-  --header-height: 44px;
+  --header-height: 46px;
   --af-card-header: calc(var(--header-height) - var(--af-gap) - 2px);
   --file-header-justify: center;
   --af-view-header: 34px;
@@ -740,14 +740,14 @@ body.mod-macos.is-hidden-frameless:not(.is-popout-window):not(.is-mobile):not(.a
 /* Note tabs: compact pills with their icon, no browser-style curves */
 body:not(.is-mobile) .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container-inner {
   margin: 0;
-  padding: 0 10px 0 6px;
+  padding: 0 10px 0 10px;
   height: 100%;
   align-items: center;
   gap: 4px;
 }
 
 body:not(.is-mobile) .workspace .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-header {
-  height: 28px;
+  height: 26px;
   padding: 0;
   border-radius: 8px;
 }
