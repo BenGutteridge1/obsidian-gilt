@@ -1005,6 +1005,8 @@ body:not(.is-mobile):not(.af-flat).af-autohide-ribbon.show-ribbon .workspace {
   padding-inline-start: 0;
 }
 
+/* The ribbon itself always starts at the window edge, so a pointer resting
+   there stays over it once it opens; the floating card is drawn 10px in. */
 body:not(.is-mobile).af-autohide-ribbon.show-ribbon .workspace-ribbon.mod-primary.mod-primary {
   position: fixed;
   top: calc(var(--header-height) + 6px);
@@ -1015,21 +1017,39 @@ body:not(.is-mobile).af-autohide-ribbon.show-ribbon .workspace-ribbon.mod-primar
   margin: 0;
   padding-inline: 0;
   z-index: calc(var(--layer-status-bar) + 1);
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: var(--af-radius);
+  overflow: visible;
+  border: 0;
   background-color: transparent;
   box-shadow: none;
-  transition: width var(--af-motion-out), inset-inline-start var(--af-motion-out), background-color var(--af-motion-out), border-color var(--af-motion-out), box-shadow var(--af-motion-out);
+  transition: width var(--af-motion-out), padding var(--af-motion-out);
 }
 
 body:not(.is-mobile).af-autohide-ribbon.show-ribbon .workspace-ribbon.mod-primary.mod-primary:hover {
+  width: 50px;
+  padding-inline-start: 10px;
+  transition: width var(--af-motion-in), padding var(--af-motion-in);
+}
+
+body:not(.is-mobile).af-autohide-ribbon.show-ribbon .workspace-ribbon.mod-primary.mod-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
   inset-inline-start: 10px;
-  width: 40px;
-  border-color: var(--af-line);
+  inset-inline-end: 0;
+  z-index: -1;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius);
   background-color: var(--af-panel);
   box-shadow: var(--af-card-shadow), 0 10px 30px rgba(0, 0, 0, 0.45);
-  transition: width var(--af-motion-in), inset-inline-start var(--af-motion-in), background-color var(--af-motion-in), border-color var(--af-motion-in), box-shadow var(--af-motion-in);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--af-motion-out);
+}
+
+body:not(.is-mobile).af-autohide-ribbon.show-ribbon .workspace-ribbon.mod-primary.mod-primary:hover::after {
+  opacity: 1;
+  transition: opacity var(--af-motion-in);
 }
 
 body:not(.is-mobile).af-autohide-ribbon.show-ribbon .workspace-ribbon.mod-primary > * {
