@@ -53,7 +53,7 @@ Install the [Style Settings](https://github.com/mgmeyers/obsidian-style-settings
 - **Fonts:** only the theme font variables are set, so fonts chosen in Appearance still apply.
 - **Iconic:** any item with an Iconic icon (set by hand or by rule) keeps it and keeps its colour. The theme icon only fills items Iconic leaves empty.
 - **Typify and tag colourers:** pills, tags and properties are styled only through Obsidian's variables, with no high-specificity rules, so plugin colours win.
-- **Snippets:** ordinary specificity and almost no `!important`, so snippets loaded after the theme still override it. The only `!important` is the accent override, because Obsidian sets its accent inline.
+- **Snippets:** ordinary specificity and no `!important`, so snippets loaded after the theme still override it.
 
 ## Obsidian 1.16 / 1.16.1
 

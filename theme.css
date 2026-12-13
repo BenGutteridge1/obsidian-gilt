@@ -8,7 +8,7 @@
    - Iconic, Typify and other colour plugins: no colours are forced onto
      tags, pills, properties or their icons; anything carrying an Iconic
      icon keeps it, and the theme's own icon steps aside.
-   - CSS snippets: rules keep ordinary specificity and almost never use
+   - CSS snippets: rules keep ordinary specificity and never use
      !important, so snippets (loaded after the theme) still win.
    - Obsidian 1.16: no selector depends on the old file-explorer nesting,
      the mobile navbar is never moved with transform/translate, and the
@@ -390,13 +390,41 @@ body {
 }
 
 /* Gold accent everywhere, unless the person chose to follow Obsidian's own.
-   Obsidian writes the Appearance accent inline on <body>, so only !important
-   can outrank it; the toggle in Style Settings removes this rule entirely. */
+   Obsidian writes the Appearance accent inline on <body> as --accent-h/s/l,
+   and builds its accent colours from those in plain .theme-dark and
+   .theme-light rules. Setting the finished colours here takes over without
+   !important. --af-h/s/l carry whichever accent is in use for this file. */
+body {
+  --af-h: var(--af-accent-h);
+  --af-s: var(--af-accent-s);
+  --af-l: var(--af-accent-l);
+}
+
+body.af-follow-obsidian-accent {
+  --af-h: var(--accent-h);
+  --af-s: var(--accent-s);
+  --af-l: var(--accent-l);
+}
+
+body.theme-dark:not(.af-follow-obsidian-accent) {
+  --color-accent-hsl: var(--af-h), var(--af-s), var(--af-l);
+  --color-accent: hsl(var(--af-h), var(--af-s), var(--af-l));
+  --color-accent-1: hsl(calc(var(--af-h) - 3), calc(var(--af-s) * 1.02), calc(var(--af-l) * 1.15));
+  --color-accent-2: hsl(calc(var(--af-h) - 5), calc(var(--af-s) * 1.05), calc(var(--af-l) * 1.29));
+}
+
+body.theme-light:not(.af-follow-obsidian-accent) {
+  --color-accent-hsl: var(--af-h), var(--af-s), var(--af-l);
+  --color-accent: hsl(var(--af-h), var(--af-s), var(--af-l));
+  --color-accent-1: hsl(calc(var(--af-h) - 1), calc(var(--af-s) * 1.01), calc(var(--af-l) * 1.075));
+  --color-accent-2: hsl(calc(var(--af-h) - 3), calc(var(--af-s) * 1.02), calc(var(--af-l) * 1.15));
+}
+
+/* Dark text on gold. For a light accent Obsidian points --text-on-accent
+   at --text-on-accent-inverted inline, so both are set. */
 body:not(.af-follow-obsidian-accent) {
-  --accent-h: var(--af-accent-h) !important;
-  --accent-s: var(--af-accent-s) !important;
-  --accent-l: var(--af-accent-l) !important;
-  --text-on-accent: var(--af-on-accent) !important;
+  --text-on-accent: var(--af-on-accent);
+  --text-on-accent-inverted: var(--af-on-accent);
 }
 
 .theme-dark {
@@ -412,7 +440,7 @@ body:not(.af-follow-obsidian-accent) {
   --af-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--af-shadow);
   --af-shadow-s: 0 6px 16px rgba(0, 0, 0, 0.5);
   --af-shadow-l: 0 30px 70px rgba(0, 0, 0, 0.7), 0 4px 12px rgba(0, 0, 0, 0.5);
-  --af-soft: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.16);
+  --af-soft: hsla(var(--af-h), var(--af-s), var(--af-l), 0.16);
   --af-folder-fill: rgba(255, 255, 255, 0.06);
 
   --color-base-00: #1a1a1d;
@@ -456,7 +484,7 @@ body:not(.af-follow-obsidian-accent) {
   --af-card-shadow: var(--af-shadow);
   --af-shadow-s: 0 6px 16px rgba(28, 28, 40, 0.12);
   --af-shadow-l: 0 30px 70px rgba(28, 28, 40, 0.2), 0 4px 12px rgba(28, 28, 40, 0.08);
-  --af-soft: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.15);
+  --af-soft: hsla(var(--af-h), var(--af-s), var(--af-l), 0.15);
   --af-folder-fill: rgba(0, 0, 0, 0.04);
 
   --color-base-00: #ffffff;
@@ -542,8 +570,8 @@ body.theme-dark:is(.af-dark-bg-graphite, .af-dark-bg-espresso, .af-dark-bg-midni
 
 /* Gold text needs to be darker on white to stay readable. */
 body.theme-light:not(.af-follow-obsidian-accent) {
-  --text-accent: hsl(var(--accent-h), var(--accent-s), calc(var(--accent-l) * 0.64));
-  --text-accent-hover: hsl(var(--accent-h), var(--accent-s), calc(var(--accent-l) * 0.56));
+  --text-accent: hsl(var(--af-h), var(--af-s), calc(var(--af-l) * 0.64));
+  --text-accent-hover: hsl(var(--af-h), var(--af-s), calc(var(--af-l) * 0.56));
 }
 
 /* Shared component tokens (all Obsidian variables, so snippets can override) */
@@ -586,7 +614,7 @@ body {
   --tab-radius-active: var(--af-radius-s);
   --tag-radius: 999px;
   --tag-background: var(--af-soft);
-  --tag-background-hover: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.24);
+  --tag-background-hover: hsla(var(--af-h), var(--af-s), var(--af-l), 0.24);
   --tag-padding-x: 0.6em;
   --tag-padding-y: 0.1em;
   --callout-radius: 12px;
@@ -772,13 +800,30 @@ body:not(.is-mobile):not(.af-flat) .mod-root .workspace-tab-header.is-active {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
-/* Every note tab keeps an icon. Iconic hides a tab's icon with an inline
-   style when the note has no icon of its own, so only !important can bring
-   Obsidian's default back; an icon set in Iconic still shows instead. */
-body:not(.is-mobile) .workspace .mod-root .workspace-tab-header[data-type] .workspace-tab-header-inner-icon:has(> svg, > .iconic-emoji) {
-  display: flex !important;
+/* Every note tab keeps an icon. Obsidian hides note tab icons; the theme
+   shows them. Iconic hides a tab's icon with an inline style when the note
+   has no icon of its own, so a file icon is drawn before the title instead;
+   an icon set in Iconic still shows as normal. */
+body:not(.is-mobile) .workspace .mod-root .workspace-tab-header[data-type] .workspace-tab-header-inner-icon {
+  display: flex;
   padding-inline-end: 0;
   color: var(--text-muted);
+}
+
+body:not(.is-mobile) .mod-root .workspace-tab-header-inner-icon[style*="display: none"] + .workspace-tab-header-inner-title::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 7px;
+  vertical-align: -2px;
+  background-color: var(--text-muted);
+  -webkit-mask: var(--af-i-file) center / contain no-repeat;
+  mask: var(--af-i-file) center / contain no-repeat;
+}
+
+body:not(.is-mobile) .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-icon[style*="display: none"] + .workspace-tab-header-inner-title::before {
+  background-color: var(--text-accent);
 }
 
 body:not(.is-mobile) .workspace .workspace-split .workspace-tab-header-container .workspace-tab-header.is-active .workspace-tab-header-inner-icon {
@@ -887,17 +932,16 @@ body:not(.is-mobile) .sidebar-toggle-button .clickable-icon {
   border-radius: 8px;
 }
 
-body:not(.is-mobile) .sidebar-toggle-button .clickable-icon:not(:has(.iconic-emoji)) > svg {
-  display: none;
-}
-
-body:not(.is-mobile) .sidebar-toggle-button .clickable-icon:not(:has(.iconic-emoji))::before {
-  content: "";
+body:not(.is-mobile) .sidebar-toggle-button .clickable-icon > svg {
   width: 16px;
   height: 16px;
   background-color: currentColor;
   -webkit-mask: var(--af-i-panel) center / contain no-repeat;
   mask: var(--af-i-panel) center / contain no-repeat;
+}
+
+body:not(.is-mobile) .sidebar-toggle-button .clickable-icon > svg > * {
+  display: none;
 }
 
 body:not(.is-mobile) .sidebar-toggle-button .clickable-icon:hover {
@@ -1134,12 +1178,11 @@ body:not(.is-mobile) .workspace-sidedock-vault-profile .workspace-drawer-vault-n
 }
 
 /* Settings: the design's slider icon in place of the gear */
-body:not(.is-mobile) :is(.workspace-sidedock-vault-profile, .side-dock-settings) .clickable-icon:has(> svg.lucide-settings) > svg {
+body:not(.is-mobile) :is(.workspace-sidedock-vault-profile, .side-dock-settings) .clickable-icon > svg.lucide-settings > * {
   display: none;
 }
 
-body:not(.is-mobile) :is(.workspace-sidedock-vault-profile, .side-dock-settings) .clickable-icon:has(> svg.lucide-settings)::before {
-  content: "";
+body:not(.is-mobile) :is(.workspace-sidedock-vault-profile, .side-dock-settings) .clickable-icon > svg.lucide-settings {
   width: 16px;
   height: 16px;
   background-color: currentColor;
@@ -1190,7 +1233,7 @@ body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-previ
   position: relative;
 }
 
-body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-source-view .cm-content > div:not(.image-embed, :has(.collapse-indicator))::after,
+body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-source-view .cm-content > div:not(.image-embed, .HyperMD-header)::after,
 body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-preview-sizer > div:is(.el-ul, .el-ol)::after,
 body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-preview-sizer > div:not([class])::after {
   content: "";
@@ -1205,7 +1248,7 @@ body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-previ
   pointer-events: none;
 }
 
-body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-source-view .cm-content > div:not(.image-embed, :has(.collapse-indicator)):hover::after,
+body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-source-view .cm-content > div:not(.image-embed, .HyperMD-header):hover::after,
 body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-preview-sizer > div:is(.el-ul, .el-ol):hover::after,
 body.af-line-hover .workspace-leaf-content[data-type="markdown"] .markdown-preview-sizer > div:not([class]):hover::after {
   height: calc(100% - 6px);
@@ -1226,7 +1269,6 @@ body {
 
 .markdown-rendered :is(.internal-link, .external-link),
 .markdown-source-view .cm-hmd-internal-link .cm-underline {
-  text-decoration-color: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.4);
   text-underline-offset: 3px;
 }
 
@@ -1333,8 +1375,13 @@ body.af-folders-none .nav-folder > .nav-folder-title > .collapse-icon:not(.iconi
   opacity: 0;
 }
 
-/* Files: an icon by file type, placed where folder icons sit */
-body:not(.af-files-none) .nav-file > .nav-file-title:not(:has(> .tree-item-icon.iconic-icon:not([style*="display: none"])))::before {
+/* Files: an icon by file type, placed where folder icons sit. Iconic puts
+   its icon right before the name, so a visible Iconic icon hides this one. */
+body .nav-file > .nav-file-title > .tree-item-icon.iconic-icon:not([style*="display: none"]) + .nav-file-title-content::before {
+  display: none;
+}
+
+body:not(.af-files-none) .nav-file > .nav-file-title > .nav-file-title-content::before {
   content: "";
   position: absolute;
   margin-inline-start: calc(-1 * var(--size-4-5) + 1px);
@@ -1371,7 +1418,7 @@ body:not(.af-files-none) .nav-file > .nav-file-title:is([data-path$=".mp4"], [da
   --af-file-icon: var(--af-i-video);
 }
 
-body:not(.af-files-none) .nav-file > .nav-file-title.is-active::before {
+body:not(.af-files-none) .nav-file > .nav-file-title.is-active > .nav-file-title-content::before {
   background-color: var(--text-accent);
 }
 
@@ -1505,11 +1552,13 @@ body.af-hide-nav-arrows .view-header-nav-buttons {
   display: none;
 }
 
-body.af-hide-mode-toggle .view-actions .view-action:has(> svg:is(.lucide-book-open, .lucide-edit-3, .lucide-pencil, .lucide-pencil-line, .lucide-file-pen, .lucide-square-pen)) {
+/* Obsidian adds header buttons at the front, so in a note "More options" is
+   always the last button and the edit/reading toggle the one before it. */
+body.af-hide-mode-toggle .workspace-leaf-content[data-type="markdown"] .view-actions > .view-action:nth-last-child(2) {
   display: none;
 }
 
-body.af-hide-more-options .view-actions .view-action:has(> svg:is(.lucide-more-vertical, .lucide-ellipsis-vertical)) {
+body.af-hide-more-options .view-actions > .view-action:last-child {
   display: none;
 }
 
