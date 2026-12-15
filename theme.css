@@ -705,7 +705,7 @@ body:not(.is-mobile):not(.af-flat) {
   --tab-outline-width: 0px;
   --tab-background-active: var(--af-raised);
   --tab-inner-background-active: transparent;
-  --status-bar-background: var(--af-raised);
+  --status-bar-background: var(--af-status-background);
   --status-bar-border-color: var(--af-line);
   --file-header-border: 0;
 }
@@ -1253,6 +1253,18 @@ body:not(.is-mobile) :is(.workspace-sidedock-vault-profile, .side-dock-settings)
 /* --------------------------------------------------------------------------
    3. Status bar
    -------------------------------------------------------------------------- */
+
+/* A shade between the panels and the raised controls: darker than a
+   button, a step up from the note, with a hairline and shadow to lift it.
+   Mobile gets the same colour wherever a status bar is shown there. */
+body {
+  --af-status-background: color-mix(in srgb, var(--af-panel) 60%, var(--af-raised));
+}
+
+body.is-mobile {
+  --status-bar-background: var(--af-status-background);
+  --status-bar-border-color: var(--af-line);
+}
 
 body:not(.is-mobile):not(.af-status-docked):not(.af-status-hidden) {
   --status-bar-radius: 999px;
