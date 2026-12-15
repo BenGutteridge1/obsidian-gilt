@@ -223,6 +223,12 @@ settings:
         type: class-toggle
         default: false
     -
+        id: af-show-prompt-hints
+        title: Show key hints in the command palette
+        description: The row of key hints under the command palette, quick switcher and similar search boxes.
+        type: class-toggle
+        default: false
+    -
         id: af-hide-cmdr-adders
         title: Hide Commander's add buttons
         description: The hidden "add command" buttons Commander places in the status bar, note header and ribbon.
@@ -1528,82 +1534,189 @@ body:not(.is-phone) .modal.mod-settings {
   font-weight: 600;
 }
 
-/* Command palette and quick switchers (Obsidian's and plugin ones) */
+/* Command palette and quick switchers (Obsidian's and plugin ones): a card
+   like the panels. A search row with its icon, a hairline, then the
+   results; the chosen row shows its return key. */
 body:not(.is-phone) {
-  --prompt-width: 580px;
-  --prompt-input-height: 38px;
+  --prompt-width: 600px;
+  --prompt-input-height: 48px;
   --prompt-max-height: 60vh;
+  --prompt-background: var(--af-panel);
 }
 
 body:not(.is-phone) .prompt {
-  border-radius: 14px;
+  border: 1px solid var(--af-line);
+  border-radius: 16px;
+  box-shadow: var(--af-card-shadow), var(--af-shadow-l);
 }
 
-body:not(.is-phone) .prompt-input {
-  padding: 0 40px 0 14px;
-  font-size: 14px;
-  border-bottom-color: var(--af-line);
+/* The search row, and the plain filename box Advanced New File uses */
+body:not(.is-phone) .prompt input.prompt-input,
+body:not(.is-phone) .prompt input.prompt-input:is(:hover, :focus, :focus-visible) {
+  height: var(--prompt-input-height);
+  padding: 0 44px 0 46px;
+  border: 0;
+  border-bottom: 1px solid var(--af-line);
+  border-radius: 0;
+  background-color: transparent;
+  background-image: var(--af-i-prompt-search);
+  background-repeat: no-repeat;
+  background-position: 18px center;
+  background-size: 17px 17px;
+  box-shadow: none;
+  font-size: 16px;
+}
+
+body.theme-dark {
+  --af-i-prompt-search: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a8' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>");
+}
+
+body.theme-light {
+  --af-i-prompt-search: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366666c' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/></svg>");
+}
+
+/* Clear button: a small plain cross, only once something is typed */
+body:not(.is-phone) .prompt-input-container {
+  --search-clear-button-size: 12px;
+}
+
+body:not(.is-phone) .prompt-input-container .search-input-clear-button {
+  inset-inline-end: 14px;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--text-faint);
+}
+
+body:not(.is-phone) .prompt-input-container .search-input-clear-button:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+body:not(.is-phone) .prompt-input-container .search-input-clear-button::after {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'><path d='M6 6l12 12M18 6 6 18'/></svg>");
+  -webkit-mask-size: contain;
+}
+
+body:not(.is-phone) .prompt-input-container input:placeholder-shown ~ .search-input-clear-button {
+  display: none;
 }
 
 body:not(.is-phone) .prompt-results {
-  padding: 4px;
+  padding: 8px;
 }
 
 body:not(.is-phone) .prompt .suggestion-item {
-  padding: 4px 10px;
-  font-size: 13.5px;
+  position: relative;
+  padding: 7px 12px;
+  font-size: 14px;
   line-height: 1.35;
-  border-radius: 7px;
+  border-radius: 9px;
+}
+
+/* Matches are bold; gold on the chosen row */
+body:not(.is-phone) .prompt .suggestion-highlight {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+body:not(.is-phone) .prompt .suggestion-item.is-selected .suggestion-highlight {
+  color: var(--text-accent);
+}
+
+/* A file's folder sits at the right of its row */
+body:not(.is-phone) .prompt .suggestion-item.mod-complex .suggestion-content {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+body:not(.is-phone) .prompt .suggestion-item.mod-complex .suggestion-title {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 body:not(.is-phone) .prompt .suggestion-item.mod-complex .suggestion-note {
-  font-size: 11.5px;
-  line-height: 1.3;
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-faint);
+  font-size: 13px;
 }
 
+/* Hotkeys as plain faint text */
 body:not(.is-phone) .prompt .suggestion-hotkey {
-  padding: 1px 5px;
-  font-size: 11px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--text-faint);
+  font-size: 12px;
 }
 
 body:not(.is-phone) .prompt .suggestion-flair .svg-icon {
   --icon-size: 14px;
 }
 
+/* The return key on the chosen row */
+body:not(.is-phone) .prompt .suggestion-item.is-selected::after {
+  content: "↵";
+  flex: none;
+  align-self: center;
+  margin-inline-start: 10px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background-color: var(--af-soft);
+  color: var(--text-normal);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+body:not(.is-phone) .prompt .suggestion-item:not(.mod-complex).is-selected {
+  padding-inline-end: 44px;
+}
+
+body:not(.is-phone) .prompt .suggestion-item:not(.mod-complex).is-selected::after {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+/* Key hints are hidden unless asked for in Style Settings */
+body:not(.is-phone):not(.af-show-prompt-hints) .prompt-instructions {
+  display: none;
+}
+
 body:not(.is-phone) .prompt-instructions {
-  padding: 5px 10px;
-  gap: 10px;
-  font-size: 11px;
+  padding: 8px 14px;
+  gap: 14px;
+  border-top: 1px solid var(--af-line);
+  color: var(--text-faint);
+  font-size: 12px;
 }
 
-/* Advanced New File plugin: a gold folder icon in its folder picker and a
-   new-note icon in its filename box, which the plugin builds without the
-   usual input wrapper (so it has no clear button to leave room for). */
-body:not(.is-phone) .prompt-input[placeholder="Type folder name to fuzzy find."],
-body:not(.is-phone) .prompt > .prompt-input {
-  padding-inline-start: 38px;
-  background-repeat: no-repeat;
-  background-position: 14px center;
-  background-size: 16px 16px;
+body:not(.is-phone) .prompt-instruction-command {
+  margin-inline-end: 4px;
+  font-weight: 400;
 }
 
-body:not(.is-phone) .prompt-input[placeholder="Type folder name to fuzzy find."] {
+/* Advanced New File: a gold folder icon in its folder picker and a
+   new-note icon in its filename box. */
+body:not(.is-phone) .prompt input.prompt-input[placeholder="Type folder name to fuzzy find."] {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D7A322' stroke-width='1.8' stroke-linejoin='round'><path d='M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z'/></svg>");
 }
 
-body:not(.is-phone) .prompt > .prompt-input {
-  height: var(--prompt-input-height);
-  padding-inline-end: 14px;
-  border: 0;
-  border-bottom: 1px solid var(--af-line);
-  border-radius: 0;
-  background-color: transparent;
+body:not(.is-phone) .prompt > input.prompt-input,
+body:not(.is-phone) .prompt > input.prompt-input:is(:hover, :focus, :focus-visible) {
+  flex: none;
+  border-bottom: 0;
+  padding-inline-end: 16px;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D7A322' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/><path d='M14 2v4a2 2 0 0 0 2 2h4'/><path d='M12 11v6M9 14h6'/></svg>");
-  box-shadow: none;
-}
-
-body:not(.is-phone) .prompt > .prompt-input + .prompt-instructions {
-  border-top: 0;
 }
 
 /* Its "create folder" hint, shown when no folder matches */
